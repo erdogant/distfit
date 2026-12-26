@@ -3,13 +3,11 @@
 <a href="https://github.com/erdogant/distfit">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/erdogant/distfit/master/docs/figs/logo.png">
-    <img src="https://raw.githubusercontent.com/erdogant/distfit/master/docs/figs/logo.png" alt="distfit" width="400">
+    <img src="https://raw.githubusercontent.com/erdogant/distfit/master/docs/figs/logo.png" alt="distfit" width="350">
   </picture>
 </a>
 
 **Fit distributions and bring them to life for your own data.**
-
-
 
 [![Python](https://img.shields.io/pypi/pyversions/distfit)](https://img.shields.io/pypi/pyversions/distfit)
 [![Pypi](https://img.shields.io/pypi/v/distfit)](https://pypi.org/project/distfit/)
