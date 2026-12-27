@@ -4,7 +4,7 @@ from scipy.stats import binom
 import matplotlib.pyplot as plt
 import matplotlib
 import pytest
-from scipy.stats import kstest
+from scipy.stats import kstest, multivariate_normal
 from distfit import distfit
 matplotlib.use('Agg')  # Use non-interactive backend for tests
 
@@ -154,4 +154,25 @@ def multivariate_data():
     cov = [[1, 0.6],
            [0.6, 1]]
     return rng.multivariate_normal(mean, cov, size=2000)
+
+
+@pytest.mark.parametrize('input_type', ['int32', 'int64', 'list', 'float32', 'float64'])
+def test_evaluate_pdf_preserves_fractional_cdf_values(input_type):
+    dfit = distfit(multivariate=True, distr='norm', verbose=False)
+    dfit.fit_transform(multivariate_data())
+    points = np.array([[0, 0], [1, 1], [3, 3], [6, 6]])
+    values = points.tolist() if input_type == 'list' else points.astype(input_type)
+    original = np.asarray(values).copy()
+
+    marginals = [dfit.model.marginals[i].model['model'] for i in range(2)]
+    means = np.array([m.mean() for m in marginals])
+    scales = np.diag([m.std() for m in marginals])
+    expected = multivariate_normal(mean=means, cov=scales @ dfit.model.corr @ scales).pdf(points)
+    result = dfit.evaluate_pdf(values)
+
+    assert np.all(np.isfinite(result['copula_density']))
+    np.testing.assert_allclose(result['copula_density'], expected, rtol=1e-5, atol=0)
+    np.testing.assert_allclose(result['score'], np.mean(np.log(expected)), rtol=1e-5)
+    np.testing.assert_array_equal(dfit.predict_outliers(values), [False, False, False, True])
+    np.testing.assert_array_equal(np.asarray(values), original)
 

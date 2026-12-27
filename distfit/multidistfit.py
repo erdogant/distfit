@@ -196,7 +196,7 @@ class Multidistfit:
         d = X.shape[1]
 
         # Marginal CDFs and PDFs
-        U = np.zeros_like(X)
+        U = np.zeros_like(X, dtype=float)
         log_pdf = np.zeros(len(X))
 
         for i, m in enumerate(self.marginals):
