@@ -655,7 +655,7 @@ class distfit:
         # Generate data based model type and univariate/multivariate
         if hasattr(self, 'model') and self.multivariate:
             # Multivariate
-            X = self.model.generate(n=n, random_state=random_state)
+            X = self.model.generate(n=n, random_state=self.random_state)
             return X
         elif hasattr(self, 'model') and not self.multivariate:
             if (self.method=='parametric') or (self.method=='discrete'):
@@ -2125,10 +2125,14 @@ def _bootstrap(distribution, distribution_fit, X, n_boots=100, alpha=0.05, rando
             n = np.minimum(10000, len(X))
             # Kolmogorov-Smirnov (KS) statistic
             Dn = st.kstest(X, distribution_fit.cdf)
+            # Derive one seed per bootstrap. The same seed in every bootstrap would repeat one and the same resample.
+            seeds = [random_state] * n_boots
+            if isinstance(random_state, (int, np.integer)):
+                seeds = np.random.RandomState(random_state).randint(2**31 - 1, size=n_boots).tolist()
 
-            def bootstrap_iteration(i):
+            def bootstrap_iteration(seed):
                 # Resample n times from target distribution.
-                resamples = distribution_fit.rvs(n, random_state=random_state)
+                resamples = distribution_fit.rvs(n, random_state=seed)
                 # Find new target parameters after resampling
                 params = distribution.fit(resamples)
                 # Create new fit: k-hat
@@ -2138,7 +2142,7 @@ def _bootstrap(distribution, distribution_fit, X, n_boots=100, alpha=0.05, rando
                 # Return the test statistic
                 return Dn_i[0]
 
-            Dns = Parallel(n_jobs=n_jobs)(delayed(bootstrap_iteration)(i) for i in range(n_boots))
+            Dns = Parallel(n_jobs=n_jobs)(delayed(bootstrap_iteration)(seed) for seed in seeds)
 
             Dn_alpha = np.quantile(Dns, 1 - alpha)
             bootstrap_pass = False if Dn[0] > Dn_alpha else True

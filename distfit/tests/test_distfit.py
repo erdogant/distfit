@@ -141,6 +141,20 @@ class Test_DISTFIT(unittest.TestCase):
         show_figures(dfit)
 
 
+    def test_bootstrap_random_state(self):
+        X = np.random.RandomState(0).normal(5, 2, 200)
+        scores = []
+        for random_state in [1, 1, 2]:
+            dfit = distfit(distr=['norm', 'expon'], n_boots=40, random_state=random_state, verbose=0)
+            dfit.fit_transform(X)
+            assert dfit.model['name'] == 'norm'
+            assert dfit.model['bootstrap_pass']
+            # The resamples differ from each other, so the score is a fraction of the bootstraps.
+            assert 0 < dfit.model['bootstrap_score'] < 1
+            scores.append(dfit.model['bootstrap_score'])
+        # The same seed gives the same result.
+        assert scores[0] == scores[1]
+
     # def test_figures(self):
     #     from distfit import distfit
     #     dfit = distfit()

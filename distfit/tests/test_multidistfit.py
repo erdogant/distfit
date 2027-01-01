@@ -113,6 +113,13 @@ def test_generate_preserves_dependence():
 
 
 
+def test_generate_uses_random_state_of_model():
+    dfit = distfit(multivariate=True, distr='norm', random_state=1, verbose=False)
+    dfit.fit_transform(multivariate_data())
+    assert np.array_equal(dfit.generate(10), dfit.generate(10))
+    assert not np.array_equal(dfit.generate(10), dfit.generate(10, random_state=2))
+
+
 def test_predict_outliers_returns_boolean_mask():
     dfit = distfit(multivariate=True, verbose=False)
     X = multivariate_data()
