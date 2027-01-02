@@ -410,6 +410,21 @@ class Test_DISTFIT(unittest.TestCase):
         results = dfit.predict(y)
         dfit.plot()
 
+    def test_discrete_pvalues(self):
+        from scipy.stats import binom
+        X = binom(8, 0.5).rvs(10000, random_state=1)
+        dfit = distfit(method='discrete')
+        dfit.fit_transform(X)
+        y = np.arange(0, 9)
+        pmf = binom(*dfit.model['params']).pmf(y)
+        # The observed value is part of both tails: P(X>=y) and P(X<=y)
+        upper = np.array([pmf[i:].sum() for i in y])
+        lower = np.array([pmf[:i + 1].sum() for i in y])
+
+        for bound, P in [('up', upper), ('down', lower), ('both', np.minimum(upper, lower))]:
+            dfit.bound = bound
+            assert np.allclose(dfit.predict(y, multtest=None)['P'], P)
+
     def test_goodness_of_fit(self):
         import numpy as np
         from distfit import distfit
