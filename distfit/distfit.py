@@ -2195,14 +2195,16 @@ def _predict(self, y):
 
     # Compute P-value for data based on null-distribution
     Pvalues = self.model['model'].cdf(y)
+    # The upper tail is P(X>=y). For discrete data, P(X=y) is not zero and has to be included.
+    Pupper = 1 - self.model['model'].cdf(np.ceil(y) - 1) if self.method=='discrete' else 1 - Pvalues
 
     # Determine P based on upper/lower/no bounds
     if self.bound=='up' or self.bound=='right' or self.bound=='high':
-        Praw = 1 - Pvalues
+        Praw = Pupper
     elif self.bound=='down' or self.bound=='left' or self.bound=='low':
         Praw = Pvalues
     elif self.bound=='both':
-        Praw = np.min([1 - Pvalues, Pvalues], axis=0)
+        Praw = np.min([Pupper, Pvalues], axis=0)
     else:
         raise Exception('[distfit] >Error in predict: "bounds" is not set correctly! Options are: up/down/right/left/high/low/both.')
         Praw=[]
