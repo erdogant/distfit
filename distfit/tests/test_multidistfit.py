@@ -183,3 +183,12 @@ def test_evaluate_pdf_preserves_fractional_cdf_values(input_type):
     np.testing.assert_array_equal(dfit.predict_outliers(values), [False, False, False, True])
     np.testing.assert_array_equal(np.asarray(values), original)
 
+
+def test_fit_transform_joint_pdf_matches_evaluate_pdf():
+    dfit = distfit(multivariate=True, distr='norm', verbose=False)
+    X = multivariate_data()
+    dfit.fit_transform(X)
+
+    # fit_transform jitters X by about 1e-6, so the two agree up to a tiny difference
+    expected = dfit.evaluate_pdf(X)['copula_density']
+    np.testing.assert_allclose(dfit.model.joint_pdf, expected, rtol=1e-4)
