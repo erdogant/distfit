@@ -245,9 +245,10 @@ def compute_joint_pdf(X, marginals, U, corr):
     # p(x)=c(u)i∏​fi​(xi​)
     logger.info('Computing the joint PDF vector.')
 
-    Z = np.quantile(np.random.normal(size=10_000), U)
+    # Keep Z finite where a fitted CDF gives exactly 0 or 1 (e.g. at the sample minimum)
+    Z = norm.ppf(np.clip(U, 1e-10, 1 - 1e-10))
     copula = multivariate_normal(cov=corr)
-    copula_density = copula.pdf(Z)
+    copula_density = np.exp(copula.logpdf(Z) - np.sum(norm.logpdf(Z), axis=1))
 
     marginal_density = np.ones(X.shape[0])
     for i, model in marginals.items():
